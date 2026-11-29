@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AIハブ</title>
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17171a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AIハブ">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>AIハブ</h1>
+  </header>
+
+  <main id="cards" class="cards"></main>
+
+  <form id="composer" class="composer" autocomplete="off">
+    <div class="target-row">
+      <div class="seg" role="radiogroup" aria-label="送り先">
+        <button type="button" class="seg-btn" data-service="claude" role="radio">Claude</button>
+        <button type="button" class="seg-btn" data-service="chatgpt" role="radio">ChatGPT</button>
+      </div>
+      <select id="convSelect" aria-label="会話"></select>
+    </div>
+    <div class="input-row">
+      <textarea id="msg" rows="1" placeholder="メッセージを入力"></textarea>
+      <button id="sendBtn" type="submit" class="send" aria-label="送信">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </form>
+
+  <dialog id="settings">
+    <form method="dialog" id="settingsForm">
+      <h2 id="settingsTitle">設定</h2>
+
+      <fieldset>
+        <legend>短い枠（5時間枠）</legend>
+        <label>枠の長さ（時間）<input name="windowHours" type="number" min="0.5" step="0.5" inputmode="decimal"></label>
+        <label>残り（%）<input name="shortPct" type="number" min="0" max="100" inputmode="numeric" placeholder="未入力"></label>
+        <label>リセットまで
+          <span class="hm"><input name="shortH" type="number" min="0" inputmode="numeric" placeholder="時間">時間
+          <input name="shortM" type="number" min="0" max="59" inputmode="numeric" placeholder="分">分</span>
+        </label>
+        <p class="hint">アプリから送ると、枠が切れていれば自動で新しい枠を始めます。公式ページの表示と合わせたいときは上の「リセットまで」を入れてください。</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>週の枠</legend>
+        <label>残り（%）<input name="weekPct" type="number" min="0" max="100" inputmode="numeric" placeholder="未入力"></label>
+        <label>リセット曜日
+          <select name="weekDay">
+            <option value="0">日曜</option><option value="1">月曜</option><option value="2">火曜</option>
+            <option value="3">水曜</option><option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option>
+          </select>
+        </label>
+        <label>リセット時刻<input name="weekTime" type="time"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>使用状況ページ</legend>
+        <label>URL<input name="usageUrl" type="url"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>よく使う会話</legend>
+        <div id="convList" class="conv-list"></div>
+        <label>名前<input id="convName" type="text" placeholder="例：仕事の相談"></label>
+        <label>会話のURL<input id="convUrl" type="url" placeholder="共有ではなく、会話を開いたときのURL"></label>
+        <button type="button" id="convAdd" class="btn">会話を追加</button>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button value="cancel" class="btn ghost">キャンセル</button>
+        <button value="save" class="btn primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
