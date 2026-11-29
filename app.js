@@ -32,6 +32,7 @@ function defaultServiceState(id) {
     weekPctAt: null,
     weekDay: 1,        // リセット曜日（0=日）
     weekTime: '09:00',
+    weekResetAt: null, // 貼り付けで分かった次の週リセット（ms）
     usageUrl: SERVICES[id].defaultUsageUrl,
     convs: [],         // { name, url }
   };
@@ -54,6 +55,16 @@ function saveState() {
 }
 
 // ---- 時間の計算 ----
+// 次の週リセット。貼り付けで日時が分かっていればそれを使い、過ぎていたら1週間ずつ進める
+function nextWeeklyReset(s, now = Date.now()) {
+  if (s.weekResetAt) {
+    let t = s.weekResetAt;
+    while (t <= now) t += WEEK_MS;
+    return t;
+  }
+  return lastWeeklyReset(s, now) + WEEK_MS;
+}
+
 function lastWeeklyReset(s, now = Date.now()) {
   const [hh, mm] = (s.weekTime || '00:00').split(':').map(Number);
   const d = new Date(now);
@@ -139,8 +150,8 @@ function renderCards() {
     }
 
     // 週の枠
-    const lastReset = lastWeeklyReset(s, now);
-    const nextReset = lastReset + WEEK_MS;
+    const nextReset = nextWeeklyReset(s, now);
+    const lastReset = nextReset - WEEK_MS;
     let weekPct = s.weekPct, weekNote = '';
     if (typeof weekPct === 'number' && s.weekPctAt) {
       if (s.weekPctAt < lastReset) {
@@ -157,7 +168,8 @@ function renderCards() {
         <div class="card-head">
           <h2>${svc.name}</h2>
           <a class="icon-btn" href="${esc(s.usageUrl)}" target="_blank" rel="noopener">使用状況</a>
-          <button class="icon-btn" data-edit="${id}" type="button">編集</button>
+          <button class="icon-btn strong" data-paste="${id}" type="button">貼り付け</button>
+          <button class="icon-btn" data-edit="${id}" type="button" aria-label="設定">設定</button>
         </div>
         ${meterHtml({ label: `${s.windowHours}時間枠`, pct: shortPct, note: shortNote, sub: shortSub })}
         ${meterHtml({ label: '週の枠', pct: weekPct, note: weekNote, sub: weekSub })}
@@ -305,8 +317,79 @@ function openSettings(id) {
 }
 
 $('#cards').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-edit]');
-  if (btn) openSettings(btn.dataset.edit);
+  const edit = e.target.closest('[data-edit]');
+  if (edit) openSettings(edit.dataset.edit);
+  const paste = e.target.closest('[data-paste]');
+  if (paste) pasteFromClipboard(paste.dataset.paste);
+});
+
+// ---- 使用状況の貼り付け ----
+// 読み取れた値を反映し、何を反映したかの説明を返す（何も読めなければ null）
+function applyUsage(id, text) {
+  const r = parseUsage(text);
+  const s = state.services[id];
+  const now = Date.now();
+  const done = [];
+
+  if (r.short.pct != null) { s.shortPct = r.short.pct; s.shortPctAt = now; }
+  if (r.short.resetAt && r.short.resetAt > now) {
+    s.windowEnd = r.short.resetAt;
+  }
+  if (r.short.pct != null || r.short.resetAt) {
+    done.push(`${s.windowHours}時間枠 ` +
+      [r.short.pct != null ? `残り${r.short.pct}%` : null,
+       r.short.resetAt ? `${fmtTime(r.short.resetAt)}リセット` : null].filter(Boolean).join('・'));
+  }
+
+  if (r.week.pct != null) { s.weekPct = r.week.pct; s.weekPctAt = now; }
+  if (r.week.resetAt && r.week.resetAt > now) {
+    const d = new Date(r.week.resetAt);
+    s.weekResetAt = r.week.resetAt;
+    s.weekDay = d.getDay();
+    s.weekTime = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  if (r.week.pct != null || r.week.resetAt) {
+    done.push('週 ' +
+      [r.week.pct != null ? `残り${r.week.pct}%` : null,
+       r.week.resetAt ? `${fmtDateTime(r.week.resetAt)}リセット` : null].filter(Boolean).join('・'));
+  }
+
+  if (!done.length) return null;
+  saveState();
+  render();
+  return done.join(' / ');
+}
+
+async function pasteFromClipboard(id) {
+  let text = '';
+  try {
+    text = await navigator.clipboard.readText();
+  } catch (_) {
+    // 読めない（許可されなかった等）ときは、手で貼り付ける画面を出す
+  }
+  const result = text ? applyUsage(id, text) : null;
+  if (result) {
+    toast('反映しました：' + result);
+  } else {
+    openPasteDialog(id, text);
+  }
+}
+
+const pasteDlg = $('#pasteDialog');
+let pasteId = null;
+function openPasteDialog(id, text) {
+  pasteId = id;
+  $('#pasteTitle').textContent = `${SERVICES[id].name} の使用状況を貼り付け`;
+  $('#pasteText').value = text || '';
+  $('#pasteMsg').textContent = text
+    ? '読み取れませんでした。使用状況ページの文字を全部選んでコピーしたものか確認してください。'
+    : '下の欄を長押しして「ペースト」してください。';
+  pasteDlg.showModal();
+}
+pasteDlg.addEventListener('close', () => {
+  if (pasteDlg.returnValue !== 'apply' || !pasteId) return;
+  const result = applyUsage(pasteId, $('#pasteText').value);
+  toast(result ? '反映しました：' + result : '読み取れませんでした');
 });
 
 $('#convList').addEventListener('click', (e) => {
@@ -352,8 +435,11 @@ dlg.addEventListener('close', () => {
   const wp = numOrNull(form.weekPct.value);
   if (wp !== s.weekPct) { s.weekPct = wp == null ? null : Math.min(100, Math.max(0, Math.round(wp))); s.weekPctAt = wp == null ? null : now; }
 
-  s.weekDay = Number(form.weekDay.value);
-  s.weekTime = form.weekTime.value || '00:00';
+  const newDay = Number(form.weekDay.value);
+  const newTime = form.weekTime.value || '00:00';
+  if (newDay !== s.weekDay || newTime !== s.weekTime) s.weekResetAt = null; // 手で変えたらそちらを使う
+  s.weekDay = newDay;
+  s.weekTime = newTime;
   s.usageUrl = form.usageUrl.value.trim() || SERVICES[editingId].defaultUsageUrl;
   s.convs = editingConvs;
 

@@ -86,6 +86,19 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <dialog id="pasteDialog">
+    <form method="dialog">
+      <h2 id="pasteTitle">貼り付け</h2>
+      <p id="pasteMsg" class="hint"></p>
+      <textarea id="pasteText" rows="8" class="paste-area" placeholder="ここに貼り付け"></textarea>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn ghost">キャンセル</button>
+        <button value="apply" class="btn primary">反映</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="parse.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

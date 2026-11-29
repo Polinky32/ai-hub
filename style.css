@@ -60,10 +60,10 @@ body {
 .card-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 8px;
 }
-.card-head h2 { font-size: 18px; margin: 0; flex: 1; }
+.card-head h2 { font-size: 18px; margin: 0; flex: 1; min-width: 0; }
 .icon-btn {
   border: 1px solid var(--line);
   background: transparent;
@@ -73,6 +73,19 @@ body {
   font-size: 13px;
   text-decoration: none;
   cursor: pointer;
+}
+
+.icon-btn.strong { background: var(--svc); border-color: var(--svc); color: #fff; font-weight: 600; }
+.paste-area {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 8px;
 }
 
 .meter { padding: 8px 0; }
