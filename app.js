@@ -46,8 +46,24 @@ document.querySelectorAll('.send-btn').forEach((btn) => {
   });
 });
 
+// ---- 更新の反映 ----
+// 新しい版が公開されたら、次に開いたときに自動で切り替える
 if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // 初めて入れたときは読み込み直さない
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      // iPhoneはアプリを閉じても裏で開いたままのことがあるので、前に出てきたときにも確かめる
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
   });
 }

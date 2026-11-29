@@ -1,6 +1,6 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする
 // ファイルを更新したら CACHE の番号を上げる
-const CACHE = 'aihub-v6';
+const CACHE = 'aihub-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -29,7 +29,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
-    fetch(req)
+    // ブラウザのキャッシュを飛ばして、毎回サーバーに最新か確かめる
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy));
