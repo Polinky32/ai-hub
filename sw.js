@@ -1,6 +1,6 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする
 // ファイルを更新したら CACHE の番号を上げる
-const CACHE = 'aihub-v5';
+const CACHE = 'aihub-v6';
 const ASSETS = [
   './',
   './index.html',

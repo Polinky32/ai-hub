@@ -44,12 +44,6 @@ body {
   padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
 }
 
-h1 {
-  font-size: 22px;
-  margin: 0 0 4px;
-  text-align: center;
-  letter-spacing: .02em;
-}
 
 #msg {
   width: 100%;
