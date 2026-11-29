@@ -15,50 +15,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
+  <main class="center">
     <h1>AIハブ</h1>
-  </header>
-
-  <main class="empty">
-    <p>送り先を選んで、下から送信します。</p>
+    <textarea id="msg" rows="5" placeholder="メッセージを入力" aria-label="メッセージ"></textarea>
+    <div class="send-row">
+      <button type="button" class="send-btn" data-service="claude">Claude</button>
+      <button type="button" class="send-btn" data-service="chatgpt">ChatGPT</button>
+    </div>
   </main>
-
-  <form id="composer" class="composer" autocomplete="off">
-    <div class="target-row">
-      <div class="seg" role="radiogroup" aria-label="送り先">
-        <button type="button" class="seg-btn" data-service="claude" role="radio">Claude</button>
-        <button type="button" class="seg-btn" data-service="chatgpt" role="radio">ChatGPT</button>
-      </div>
-      <select id="convSelect" aria-label="会話"></select>
-    </div>
-    <div class="input-row">
-      <textarea id="msg" rows="1" placeholder="メッセージを入力"></textarea>
-      <button id="sendBtn" type="submit" class="send" aria-label="送信">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-  </form>
-
-  <dialog id="settings">
-    <form method="dialog" id="settingsForm">
-      <h2 id="settingsTitle">設定</h2>
-
-      <fieldset>
-        <legend>よく使う会話</legend>
-        <div id="convList" class="conv-list"></div>
-        <label>名前<input id="convName" type="text" placeholder="例：仕事の相談"></label>
-        <label>会話のURL<input id="convUrl" type="url" placeholder="https://..."></label>
-        <button type="button" id="convAdd" class="btn">会話を追加</button>
-      </fieldset>
-
-      <div class="dialog-actions">
-        <button value="cancel" class="btn ghost">キャンセル</button>
-        <button value="save" class="btn primary">保存</button>
-      </div>
-    </form>
-  </dialog>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>
