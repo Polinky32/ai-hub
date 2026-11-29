@@ -40,24 +40,6 @@ function saveState() {
 const $ = (sel) => document.querySelector(sel);
 const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function renderCards() {
-  $('#cards').innerHTML = Object.entries(SERVICES).map(([id, svc]) => {
-    const convs = state.services[id].convs;
-    const list = convs.length
-      ? convs.map((c) => `<a class="conv-link" href="${esc(c.url)}">${esc(c.name)}</a>`).join('')
-      : '<p class="hint">よく使う会話はまだありません。「編集」から追加できます。</p>';
-    return `
-      <section class="card" style="--svc:${svc.color}">
-        <div class="card-head">
-          <h2>${svc.name}</h2>
-          <a class="icon-btn" href="${svc.home}">開く</a>
-          <button class="icon-btn" data-edit="${id}" type="button">編集</button>
-        </div>
-        <div class="conv-links">${list}</div>
-      </section>`;
-  }).join('');
-}
-
 function renderComposer() {
   const target = state.ui.target;
   document.querySelectorAll('.seg-btn').forEach((b) => {
@@ -68,13 +50,13 @@ function renderComposer() {
   const sel = $('#convSelect');
   const convs = state.services[target].convs;
   sel.innerHTML = '<option value="new">新しいチャット</option>' +
-    convs.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('');
+    convs.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('') +
+    '<option value="edit">会話を登録・編集…</option>';
   const cur = state.ui.conv[target];
   sel.value = (cur === 'new' || convs[cur]) ? String(cur) : 'new';
 }
 
 function render() {
-  renderCards();
   renderComposer();
 }
 
@@ -147,6 +129,11 @@ document.querySelectorAll('.seg-btn').forEach((b) => {
 });
 $('#convSelect').addEventListener('change', (e) => {
   const v = e.target.value;
+  if (v === 'edit') {
+    renderComposer(); // 選択を元に戻してから編集画面を開く
+    openSettings(state.ui.target);
+    return;
+  }
   state.ui.conv[state.ui.target] = v === 'new' ? 'new' : Number(v);
   saveState();
 });
@@ -182,11 +169,6 @@ function openSettings(id) {
   dlg.showModal();
 }
 
-$('#cards').addEventListener('click', (e) => {
-  const edit = e.target.closest('[data-edit]');
-  if (edit) openSettings(edit.dataset.edit);
-});
-
 $('#convList').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-del]');
   if (!btn) return;
@@ -207,6 +189,7 @@ $('#convAdd').addEventListener('click', () => {
 dlg.addEventListener('close', () => {
   if (dlg.returnValue !== 'save' || !editingId) return;
   state.services[editingId].convs = editingConvs;
+  state.ui.conv[editingId] = 'new';
   saveState();
   render();
 });
