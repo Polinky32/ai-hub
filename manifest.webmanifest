@@ -1,7 +1,7 @@
 {
   "name": "AIハブ",
   "short_name": "AIハブ",
-  "description": "ClaudeとChatGPTの枠の確認と、送り先を選んでの送信",
+  "description": "ClaudeとChatGPTに送り先を選んでメッセージを渡す",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

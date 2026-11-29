@@ -42,38 +42,10 @@
       <h2 id="settingsTitle">設定</h2>
 
       <fieldset>
-        <legend>短い枠（5時間枠）</legend>
-        <label>枠の長さ（時間）<input name="windowHours" type="number" min="0.5" step="0.5" inputmode="decimal"></label>
-        <label>残り（%）<input name="shortPct" type="number" min="0" max="100" inputmode="numeric" placeholder="未入力"></label>
-        <label>リセットまで
-          <span class="hm"><input name="shortH" type="number" min="0" inputmode="numeric" placeholder="時間">時間
-          <input name="shortM" type="number" min="0" max="59" inputmode="numeric" placeholder="分">分</span>
-        </label>
-        <p class="hint">アプリから送ると、枠が切れていれば自動で新しい枠を始めます。公式ページの表示と合わせたいときは上の「リセットまで」を入れてください。</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>週の枠</legend>
-        <label>残り（%）<input name="weekPct" type="number" min="0" max="100" inputmode="numeric" placeholder="未入力"></label>
-        <label>リセット曜日
-          <select name="weekDay">
-            <option value="0">日曜</option><option value="1">月曜</option><option value="2">火曜</option>
-            <option value="3">水曜</option><option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option>
-          </select>
-        </label>
-        <label>リセット時刻<input name="weekTime" type="time"></label>
-      </fieldset>
-
-      <fieldset>
-        <legend>使用状況ページ</legend>
-        <label>URL<input name="usageUrl" type="url"></label>
-      </fieldset>
-
-      <fieldset>
         <legend>よく使う会話</legend>
         <div id="convList" class="conv-list"></div>
         <label>名前<input id="convName" type="text" placeholder="例：仕事の相談"></label>
-        <label>会話のURL<input id="convUrl" type="url" placeholder="共有ではなく、会話を開いたときのURL"></label>
+        <label>会話のURL<input id="convUrl" type="url" placeholder="https://..."></label>
         <button type="button" id="convAdd" class="btn">会話を追加</button>
       </fieldset>
 
@@ -86,19 +58,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <dialog id="pasteDialog">
-    <form method="dialog">
-      <h2 id="pasteTitle">貼り付け</h2>
-      <p id="pasteMsg" class="hint"></p>
-      <textarea id="pasteText" rows="8" class="paste-area" placeholder="ここに貼り付け"></textarea>
-      <div class="dialog-actions">
-        <button value="cancel" class="btn ghost">キャンセル</button>
-        <button value="apply" class="btn primary">反映</button>
-      </div>
-    </form>
-  </dialog>
-
-  <script src="parse.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
