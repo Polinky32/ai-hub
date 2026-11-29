@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChatGPTの開き方テスト</title>
+  <style>
+    :root { --bg:#f6f5f2; --text:#1d1d1f; --muted:#6b6b70; --surface:#fff; --line:#e3e1dc; --btn:#10a37f; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#17171a; --text:#f2f2f4; --muted:#a0a0a8; --surface:#222226; --line:#34343a; --btn:#3ec99f; } }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--text); font-family:-apple-system, "Hiragino Sans", sans-serif; line-height:1.5; }
+    h1 { font-size:18px; margin:0 0 8px; }
+    p { color:var(--muted); font-size:14px; margin:0 0 12px; }
+    a { display:block; margin:0 0 12px; padding:14px; border-radius:12px; background:var(--btn); color:#fff; text-decoration:none; font-weight:600; }
+    a small { display:block; font-weight:400; opacity:.85; word-break:break-all; }
+  </style>
+</head>
+<body>
+  <h1>ChatGPTの開き方テスト</h1>
+  <p>上から順に押して、それぞれ「アプリが開いたか」「『テストです』が入力されていたか」を教えてください。押したあとはこのページに戻ってきて次を試します。</p>
+
+  <a href="com.openai.chat://?prompt=%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99">1
+    <small>com.openai.chat://?prompt=テストです</small></a>
+  <a href="com.openai.chat://?q=%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99">2
+    <small>com.openai.chat://?q=テストです</small></a>
+  <a href="chatgpt://?q=%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99">3
+    <small>chatgpt://?q=テストです</small></a>
+  <a href="com.openai.chat://">4
+    <small>com.openai.chat://（アプリを開くだけ）</small></a>
+  <a href="https://chatgpt.com/?q=%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99">5（今のやり方）
+    <small>https://chatgpt.com/?q=テストです</small></a>
+</body>
+</html>
